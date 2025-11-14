@@ -25,7 +25,7 @@ export default function App() {
 
   return (
     <div className="container">
-      <h1 style={{ marginBottom: "0px" }}>SmileCam</h1>
+      <h1 style={{ marginBottom: "0px" }}>YashKaCam</h1>
       <p style={{ marginTop: "4px", color: "#666" }}>
         Enter name → Capture selfie → Download Score Card
       </p>

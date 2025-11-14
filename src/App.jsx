@@ -1,20 +1,24 @@
 import React, { useState } from "react";
 import SmileCam from "./SmileCam";
 import Gallery from "./Gallery";
+import ScoreCard from "./ScoreCard";
 
 export default function App() {
+  const [userName, setUserName] = useState("");
   const [lastCapture, setLastCapture] = useState(null);
-  const [gallery, setGallery] = useState([]); // session-only gallery
+  const [gallery, setGallery] = useState([]);
 
-  function handleCapture({ dataUrl, smileScore, age, gender, genderProb }) {
+  function handleCapture({ dataUrl, smileScore, ageGroup, gender, genderProb, ts }) {
     const entry = {
       dataUrl,
       smileScore,
-      age,
+      ageGroup,
       gender,
       genderProb,
-      ts: Date.now(),
+      ts,
+      userName,  // <-- ADD NAME HERE
     };
+
     setLastCapture(entry);
     setGallery((g) => [entry, ...g]);
   }
@@ -23,25 +27,28 @@ export default function App() {
     <div className="container">
       <h1 style={{ marginBottom: "0px" }}>SmileCam</h1>
       <p style={{ marginTop: "4px", color: "#666" }}>
-        Take a selfie → Get smile score + age + gender
+        Enter name → Capture selfie → Download Score Card
       </p>
+
+      {/* NAME INPUT */}
+      <input
+        type="text"
+        placeholder="Enter your name..."
+        value={userName}
+        onChange={(e) => setUserName(e.target.value)}
+        style={{
+          width: "100%",
+          padding: "12px",
+          borderRadius: "10px",
+          border: "2px solid #18A84B40",
+          marginBottom: "16px",
+          fontSize: "16px"
+        }}
+      />
 
       <SmileCam onCapture={handleCapture} />
 
-      {lastCapture && (
-        <div className="preview">
-          <h3 style={{ marginBottom: "8px" }}>
-            Smile Score: {lastCapture.smileScore}/100
-          </h3>
-
-          <p style={{ margin: "4px 0" }}>Age: {lastCapture.age}</p>
-          <p style={{ margin: "4px 0" }}>
-            Gender: {lastCapture.gender} ({lastCapture.genderProb}%)
-          </p>
-
-          <img src={lastCapture.dataUrl} alt="capture" />
-        </div>
-      )}
+      {lastCapture && <ScoreCard data={lastCapture} />}
 
       {gallery.length > 1 && (
         <>

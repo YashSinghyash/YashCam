@@ -39,7 +39,19 @@ export default function SmileCam({ onCapture }) {
     if (!detection) return alert("No face detected");
 
     const smileScore = Math.round((detection.expressions.happy || 0) * 100);
-    const age = Math.round(detection.age);
+
+    // ========= AGE GROUP CATEGORY =========
+    const rawAge = Math.round(detection.age - 2); // adjust model overestimation
+
+    let ageGroup = "Unknown";
+
+    if (rawAge >= 18 && rawAge <= 32) ageGroup = "Youth";
+    else if (rawAge >= 13 && rawAge < 18) ageGroup = "Teen";
+    else if (rawAge > 32 && rawAge <= 49) ageGroup = "Adult";
+    else if (rawAge >= 50) ageGroup = "Senior";
+    else ageGroup = "Child";
+
+    // Gender
     const gender = detection.gender;
     const genderProb = Math.round(detection.genderProbability * 100);
 
@@ -57,9 +69,10 @@ export default function SmileCam({ onCapture }) {
     onCapture({
       dataUrl,
       smileScore,
-      age,
+      ageGroup,
       gender,
       genderProb,
+      ts: Date.now(),
     });
   }
 
@@ -87,7 +100,7 @@ export default function SmileCam({ onCapture }) {
       </button>
 
       {score !== null && (
-        <h3 style={{ marginTop: "16px", color: "#007aff" }}>
+        <h3 style={{ marginTop: "16px", color: "#18A84B" }}>
           Smile Score: {score}/100
         </h3>
       )}
